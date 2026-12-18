@@ -55,7 +55,7 @@ def test_reschedule_refusals(call, paths, session_id, new_datetime, caller_id, r
     response = reschedule(call, session_id, new_datetime, caller_id, role)
     assert error_code(response) == "invalid_request"
     assert reason in response["error"]["message"]
-    assert not paths[1].exists()
+    assert paths[1].read_text(encoding="utf-8") == ""
 
 
 @pytest.mark.parametrize("new_datetime", ["2026-12-28", "next Tuesday at 5", "2026-13-01T10:00:00", 1798000000])
@@ -127,5 +127,5 @@ def test_reset_restores_data_and_clears_log(client, call, paths):
     call("log_feedback", "ST001", "teen", {"student_id": "ST001", "text": "Great."})
     assert client.post("/reset").json()["ok"]
     assert start_of(call, "S001") == "2026-12-22T18:00:00+05:30"
-    assert not paths[1].exists()
+    assert paths[1].read_text(encoding="utf-8") == ""
     assert call("log_feedback", "ST001", "teen", {"student_id": "ST001", "text": "Again."})["data"]["feedback"]["feedback_id"] == "FB-0001"

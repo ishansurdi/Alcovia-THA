@@ -83,7 +83,7 @@ def test_actions_on_other_students_are_forbidden_and_not_logged(call, paths):
     assert error_code(call("reschedule_session", "P001", "parent", {"session_id": "S005", "new_datetime": "2026-12-28T17:30:00+05:30"})) == "forbidden"
     assert error_code(call("escalate_to_coach", "ST001", "teen", {"student_id": "ST002", "reason": "other", "summary": "x"})) == "forbidden"
     assert error_code(call("log_feedback", "C03", "coach", {"student_id": "ST001", "text": "x"})) == "forbidden"
-    assert not log_path.exists()
+    assert log_path.read_text(encoding="utf-8") == ""
 
 
 def test_unknown_student_is_not_found(call):

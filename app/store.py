@@ -12,6 +12,7 @@ class DataStore:
     def __init__(self, data_dir: Path = CLEAN_DIR, log_path: Path = ACTION_LOG):
         self.data_dir = data_dir
         self.log_path = log_path
+        self.log_path.touch()  # the log always exists, even before the first action
         self.load()
 
     def load(self) -> None:
@@ -26,13 +27,12 @@ class DataStore:
         self.faqs = [row for row in self._read("faqs") if not row.get("superseded_by")]
 
         self.actions: list[dict] = []
-        if self.log_path.exists():
-            for line in self.log_path.read_text(encoding="utf-8").splitlines():
-                self._apply(json.loads(line))
+        for line in self.log_path.read_text(encoding="utf-8").splitlines():
+            self._apply(json.loads(line))
 
     def reset(self) -> None:
         """Clear the action log and go back to the original data."""
-        self.log_path.unlink(missing_ok=True)
+        self.log_path.write_text("", encoding="utf-8")
         self.load()
 
     def record_action(self, tool: str, caller_id: str, role: str, args: dict, result: dict) -> None:
