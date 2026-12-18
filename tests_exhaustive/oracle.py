@@ -147,6 +147,9 @@ def reschedule_allowed(session_id: str, new_start: datetime, starts: dict | None
         return False
     if old_start - NOW < NOTICE or new_start - NOW < NOTICE or new_start == old_start:
         return False
+    minutes = new_start.hour * 60 + new_start.minute
+    if minutes < 8 * 60 or minutes + session["duration_min"] > 22 * 60 or new_start - NOW > timedelta(days=90):
+        return False
     if in_winter_break(new_start.date()) or moved >= MONTHLY_LIMIT:
         return False
     for other in SESSIONS.values():

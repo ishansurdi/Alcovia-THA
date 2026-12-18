@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from app import schemas
 from app.dates import parse_datetime, to_ist
-from app.policy import MAX_RESCHEDULES_PER_MONTH, RESCHEDULE_NOTICE, in_winter_break
+from app.policy import MAX_DAYS_AHEAD, MAX_RESCHEDULES_PER_MONTH, RESCHEDULE_NOTICE, in_session_hours, in_winter_break
 from app.store import DataStore
 
 ERROR_CODES = {
@@ -87,7 +87,7 @@ TOOLS = [
         "Move a scheduled session to a new start time. This changes the family's real calendar: only call it once "
         "the user has confirmed the exact new date and time. Refused (invalid_request) if the session is not "
         "scheduled, starts in less than 12 hours, the new time is less than 12 hours away or falls in the winter "
-        "break (30 Dec - 3 Jan), the student or mentor already has a session then, the student already rescheduled "
+        "break (30 Dec - 3 Jan), it is outside 8 AM - 10 PM IST or over 90 days ahead, the student or mentor already has a session then, the student already rescheduled "
         "3 sessions this month, or the student's programme is paused. Returns the updated session.",
         schemas.RescheduleSessionArgs,
     ),
@@ -276,6 +276,10 @@ class Toolbox:
             raise ToolError("invalid_request", "The session is already at that time.")
         if in_winter_break(new_start.date()):
             raise ToolError("invalid_request", "No sessions run during the winter break, 30 December to 3 January (FAQ F016).")
+        if not in_session_hours(new_start, new_start + timedelta(minutes=session["duration_min"])):
+            raise ToolError("invalid_request", "Sessions must start at 8 AM IST or later and end by 10 PM IST.")
+        if new_start - now > timedelta(days=MAX_DAYS_AHEAD):
+            raise ToolError("invalid_request", f"Sessions can be moved to at most {MAX_DAYS_AHEAD} days from now. Check the year.")
         clash = self._find_clash(session, new_start)
         if clash:
             raise ToolError("invalid_request", f"The {clash} already has a session at that time. Choose another time.")

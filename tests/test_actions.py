@@ -47,6 +47,10 @@ def test_utc_and_naive_times_are_read_as_the_same_moment(call):
     ("S001", "2026-12-20T18:00:00+05:30", "ST001", "teen", "12 hours from now"),  # new time in the past
     ("S001", "2026-12-31T17:00:00+05:30", "ST001", "teen", "winter break"),
     ("S001", "2027-01-03T23:00:00+05:30", "ST001", "teen", "winter break"),
+    ("S001", "2026-12-28T07:59:00+05:30", "ST001", "teen", "8 AM"),
+    ("S001", "2026-12-28T21:16:00+05:30", "ST001", "teen", "10 PM"),           # would end at 22:01
+    ("S001", "2026-12-29T23:30:00+05:30", "ST001", "teen", "10 PM"),           # would run into the winter break
+    ("S001", "2036-12-28T17:00:00+05:30", "ST001", "teen", "90 days"),         # mistyped year
     ("S001", "2026-12-22T18:00:00+05:30", "ST001", "teen", "already at that time"),
     ("S001", "2026-12-26T16:20:00+05:30", "ST001", "teen", "mentor"),   # overlaps S002, same mentor M01
     ("S016", "2026-12-22T18:30:00+05:30", "ST001", "teen", "student"),  # overlaps the student's own S001
@@ -61,6 +65,11 @@ def test_reschedule_refusals(call, paths, session_id, new_datetime, caller_id, r
 @pytest.mark.parametrize("new_datetime", ["2026-12-28", "next Tuesday at 5", "2026-13-01T10:00:00", 1798000000])
 def test_reschedule_needs_an_exact_valid_time(call, new_datetime):
     assert error_code(reschedule(call, "S001", new_datetime)) == "invalid_request"
+
+
+@pytest.mark.parametrize("new_datetime", ["2026-12-28T08:00:00+05:30", "2026-12-28T21:15:00+05:30"])
+def test_first_and_last_slots_of_the_day_are_allowed(call, new_datetime):
+    assert reschedule(call, "S001", new_datetime)["ok"]
 
 
 def test_unknown_session_is_not_found(call):
