@@ -217,11 +217,12 @@ def test_search_faqs_hostile_and_empty_queries(box):
 
 # ---- Rescheduling -------------------------------------------------------------------------------------
 
-def test_reschedule_every_session_on_a_15_minute_grid(box):
-    check = Check("reschedule: every session x every 15 minutes for 16 days")
+@pytest.mark.parametrize("part", [0, 1, 2])  # split so the parts can run at the same time
+def test_reschedule_every_session_on_a_15_minute_grid(box, part):
+    check = Check(f"reschedule: every session x every 15 minutes for 16 days, part {part + 1} of 3")
     grid_start = o.NOW.replace(minute=0) - timedelta(hours=12)
     times = [grid_start + timedelta(minutes=15 * step) for step in range(16 * 24 * 4 + 48)]
-    for session_id, session in o.SESSIONS.items():
+    for session_id, session in list(o.SESSIONS.items())[part::3]:
         owner = session["student_id"]
         for new_start in times:
             response = run(box, "reschedule_session", owner, "teen",
