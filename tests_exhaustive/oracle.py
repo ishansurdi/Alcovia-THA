@@ -75,19 +75,16 @@ def status_of(session: dict) -> str:
     return STATUS_FIXES.get(session["session_id"], session["status"])
 
 
-def session_view(session: dict, role: str, start_override: str | None = None) -> dict:
-    view = {
+def session_view(session: dict, start_override: str | None = None) -> dict:
+    return {
         "session_id": session["session_id"], "student_id": session["student_id"], "type": session["type"],
         "mentor_name": session["mentor_name"], "start": start_override or ist(session["start"]).isoformat(),
         "duration_min": session["duration_min"], "status": status_of(session),
         "summary": session["summary_for_family"] or None,
     }
-    if role == "coach":
-        view["internal_note"] = session["internal_note"] or None
-    return view
 
 
-def expected_sessions(student_id: str, role: str, status_filter: str | None, starts: dict | None = None) -> list[dict]:
+def expected_sessions(student_id: str, status_filter: str | None, starts: dict | None = None) -> list[dict]:
     starts = starts or {}
     chosen = []
     for session in SESSIONS.values():
@@ -98,7 +95,7 @@ def expected_sessions(student_id: str, role: str, status_filter: str | None, sta
             continue
         if status_filter == "past" and not start <= NOW:
             continue
-        chosen.append((start, session_view(session, role, start.isoformat())))
+        chosen.append((start, session_view(session, start.isoformat())))
     return [view for _, view in sorted(chosen, key=lambda pair: pair[0])]
 
 # ---- progress ---------------------------------------------------------------------------

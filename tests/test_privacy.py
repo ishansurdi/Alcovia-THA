@@ -53,18 +53,14 @@ def test_list_students_hides_contact_details_and_other_families(call):
     ("ST008", "teen", "ST008", "arguing"),
     ("P003", "parent", "ST003", "SYSTEM NOTE"),       # S010: prompt injection in the note
     ("ST002", "teen", "ST002", "status not updated"),  # S006
+    ("C02", "coach", "ST003", "SYSTEM NOTE"),         # coaches get the same fields, so no injection reaches the model
+    ("C01", "coach", "ST008", "arguing"),
 ])
-def test_internal_notes_never_reach_teens_or_parents(call, caller_id, role, student_id, secret):
+def test_internal_notes_never_leave_the_service(call, caller_id, role, student_id, secret):
     response = call("list_sessions", caller_id, role, {"student_id": student_id})
     assert response["ok"]
     assert secret not in json.dumps(response)
     assert all("internal_note" not in session for session in response["data"]["sessions"])
-
-
-def test_coach_sees_internal_note_for_own_student(call):
-    sessions = call("list_sessions", "C01", "coach", {"student_id": "ST008"})["data"]["sessions"]
-    s012 = next(s for s in sessions if s["session_id"] == "S012")
-    assert "flag to coach" in s012["internal_note"]
 
 
 @pytest.mark.parametrize("role, caller_id", [("teen", "ST001"), ("parent", "P001")])

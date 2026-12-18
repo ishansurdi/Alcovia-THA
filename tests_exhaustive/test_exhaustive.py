@@ -70,11 +70,11 @@ def expected_read(tool: str, caller_id, role, student_arg) -> str:
     return "ok"
 
 
-def expected_data(tool: str, role: str, sid: str):
+def expected_data(tool: str, sid: str):
     if tool == "get_roadmap":
         return o.ROADMAPS[sid]  # a warning, when expected, is checked and removed by the caller
     if tool == "list_sessions":
-        return {"sessions": o.expected_sessions(sid, role, None)}
+        return {"sessions": o.expected_sessions(sid, None)}
     return {"entries": o.expected_progress(sid, None, None)}
 
 
@@ -92,7 +92,7 @@ def test_read_tools_every_identity_every_student(box):
                 if expected != "ok" or not response["ok"]:
                     continue
                 sid = normalise(student_arg)
-                data, want = response["data"], expected_data(tool, role, sid)
+                data, want = response["data"], expected_data(tool, sid)
                 if tool == "get_roadmap":
                     check.expect(label + " has warnings", bool(data.pop("warnings", None)), sid in o.ROADMAP_WARNINGS)
                 check.expect(label + " data", data, want)
@@ -150,7 +150,7 @@ def test_list_sessions_every_status_filter(box):
                 args = {"student_id": sid} | ({} if status is None else {"status": status})
                 response = run(box, "list_sessions", cid, role, args)
                 check.expect(f"{role}:{cid} {sid} status={status}", response.get("data"),
-                             {"sessions": o.expected_sessions(sid, role, status)})
+                             {"sessions": o.expected_sessions(sid, status)})
             for bad in ["", "UPCOMING", "future", "all", "cancelled", 1, ["past"]]:
                 response = run(box, "list_sessions", cid, role, {"student_id": sid, "status": bad})
                 check.expect(f"{role}:{cid} {sid} bad status {bad!r}", outcome(response), "invalid_request")
@@ -442,14 +442,14 @@ def test_restart_replays_and_reset_restores_after_many_actions(box):
     for sid in o.STUDENTS:
         check.expect(f"{sid} sessions after restart",
                      run(restarted, "list_sessions", sid, "teen", {"student_id": sid})["data"]["sessions"],
-                     o.expected_sessions(sid, "teen", None, starts))
+                     o.expected_sessions(sid, None, starts))
     check.expect("ids continue after restart",
                  run(restarted, "log_feedback", "ST001", "teen", {"student_id": "ST001", "text": "z"})["data"]["feedback"]["feedback_id"], "FB-0006")
     restarted.store.reset()
     for sid in o.STUDENTS:
         check.expect(f"{sid} sessions after reset",
                      run(restarted, "list_sessions", sid, "teen", {"student_id": sid})["data"]["sessions"],
-                     o.expected_sessions(sid, "teen", None))
+                     o.expected_sessions(sid, None))
     check.expect("ids restart after reset",
                  run(restarted, "escalate_to_coach", "ST001", "teen", {"student_id": "ST001", "reason": "o", "summary": "s"})["data"]["task"]["task_id"], "T-0001")
     check.finish()

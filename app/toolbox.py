@@ -159,7 +159,7 @@ class Toolbox:
         elif args.status == "past":
             sessions = [session for session in sessions if self._start(session) <= self.store.now]
         sessions.sort(key=self._start)
-        return {"sessions": [self._session_view(session, caller) for session in sessions]}
+        return {"sessions": [self._session_view(session) for session in sessions]}
 
     def get_progress(self, caller: Caller, args: schemas.GetProgressArgs) -> dict:
         student = self._resolve_student(caller, args.student_id)
@@ -204,7 +204,7 @@ class Toolbox:
         result = {"session_id": session["session_id"], "student_id": student["student_id"],
                   "old_start": session["start"], "new_start": new_start.isoformat()}
         self.store.record_action("reschedule_session", caller.id, caller.role, args.model_dump(mode="json"), result)
-        return {"session": self._session_view(session, caller)}
+        return {"session": self._session_view(session)}
 
     def escalate_to_coach(self, caller: Caller, args: schemas.EscalateToCoachArgs) -> dict:
         student = self._resolve_student(caller, args.student_id)
@@ -306,11 +306,10 @@ class Toolbox:
         return {key: student[key] for key in ("student_id", "name", "grade", "coach_id", "status")}
 
     @staticmethod
-    def _session_view(session: dict, caller: Caller) -> dict:
+    def _session_view(session: dict) -> dict:
+        """Never includes internal_note: it is private, and its free text could carry instructions to the model."""
         view = {key: session[key] for key in ("session_id", "student_id", "type", "mentor_name", "start", "duration_min", "status")}
         view["summary"] = session["summary_for_family"] or None
-        if caller.role == "coach":  # Mentors' internal notes are for coaches only, never for teens or parents.
-            view["internal_note"] = session["internal_note"] or None
         return view
 
     @staticmethod
