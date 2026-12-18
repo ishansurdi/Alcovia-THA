@@ -13,7 +13,7 @@ def to_ist(moment: datetime) -> datetime:
 
 def parse_datetime(value: str) -> datetime:
     """Parse an ISO 8601 datetime such as 2026-12-21T06:00:00Z into IST."""
-    return to_ist(datetime.fromisoformat(value))
+    return to_ist(datetime.fromisoformat(value.replace("Z", "+00:00")))  # Python 3.10 cannot read "Z"
 
 
 def parse_date(value: str) -> date:
