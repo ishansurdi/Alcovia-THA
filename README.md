@@ -7,7 +7,8 @@ An HTTP service that exposes the eight tools from [ASSIGNMENT.md](ASSIGNMENT.md)
 ```
 pip install -r requirements.txt
 python -m app          # http://127.0.0.1:8000  (set PORT to change)
-python -m pytest       # 98 tests
+python -m pytest                     # 104 focused tests, a few seconds
+python -m pytest tests_exhaustive -s # about 150,000 combination checks, about 3 minutes
 ```
 
 When the service starts, it rebuilds `updated_data/` from `data/`, then serves `GET /tools`, `POST /tools/<name>` and `POST /reset`. Every tool response uses HTTP 200 with the `{ok, data}` / `{ok, error}` envelope.
@@ -21,6 +22,7 @@ When the service starts, it rebuilds `updated_data/` from `data/`, then serves `
 | `app/toolbox.py` | The tools. `call()` authenticates first; access rules live in one section (`_can_act_for`, `_resolve_student`) |
 | `app/schemas.py` | Pydantic argument models. They validate input and generate the schemas served by `GET /tools` |
 | `app/policy.py`, `app/dates.py` | Programme rules from the FAQ, and date parsing |
+| `tests_exhaustive/` | Every caller x student x tool, and every session x a 15-minute grid of new times, checked against `oracle.py`: a separate reading of the raw data that imports no app code |
 
 ## What I found in the data, and what I did
 
