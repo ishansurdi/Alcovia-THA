@@ -1,0 +1,126 @@
+[
+  {
+    "file": "students",
+    "record": "ST011",
+    "field": "name",
+    "old": " aarav khanna",
+    "new": "Aarav Khanna",
+    "reason": "Removed stray spaces and capitalised the name."
+  },
+  {
+    "file": "sessions",
+    "record": "S007",
+    "field": "start",
+    "old": "2026-12-21T06:00:00Z",
+    "new": "2026-12-21T11:30:00+05:30",
+    "reason": "Converted to IST so every time uses one timezone."
+  },
+  {
+    "file": "sessions",
+    "record": "S008",
+    "field": "start",
+    "old": "2026-12-20T12:30:00Z",
+    "new": "2026-12-20T18:00:00+05:30",
+    "reason": "Converted to IST so every time uses one timezone."
+  },
+  {
+    "file": "sessions",
+    "record": "S011",
+    "field": "internal_note",
+    "old": null,
+    "new": "",
+    "reason": "Empty note was null; made empty text like the other records."
+  },
+  {
+    "file": "sessions",
+    "record": "S011",
+    "field": "summary_for_family",
+    "old": null,
+    "new": "",
+    "reason": "Empty note was null; made empty text like the other records."
+  },
+  {
+    "file": "sessions",
+    "record": "S068",
+    "field": "warnings",
+    "old": null,
+    "new": [
+      "Falls in the winter break (30 Dec - 3 Jan, FAQ F016)."
+    ],
+    "reason": "Booked on a date when the FAQ says no sessions run. Left as booked; needs a human to confirm."
+  },
+  {
+    "file": "sessions",
+    "record": "S057",
+    "field": "is_duplicate",
+    "old": null,
+    "new": true,
+    "reason": "Repeats an earlier record with the same session_id. Kept, but ignored by the tools."
+  },
+  {
+    "file": "progress_logs",
+    "record": "L006",
+    "field": "date",
+    "old": "17/12/2026",
+    "new": "2026-12-17",
+    "reason": "Converted DD/MM/YYYY to YYYY-MM-DD."
+  },
+  {
+    "file": "progress_logs",
+    "record": "L010",
+    "field": "student_id",
+    "old": "st003",
+    "new": "ST003",
+    "reason": "Student IDs are upper case everywhere else."
+  },
+  {
+    "file": "progress_logs",
+    "record": "L023",
+    "field": "date",
+    "old": "07/12/2026",
+    "new": "2026-12-07",
+    "reason": "Converted DD/MM/YYYY to YYYY-MM-DD."
+  },
+  {
+    "file": "progress_logs",
+    "record": "L042",
+    "field": "date",
+    "old": "09/11/2026",
+    "new": "2026-11-09",
+    "reason": "Converted DD/MM/YYYY to YYYY-MM-DD."
+  },
+  {
+    "file": "faqs",
+    "record": "F002",
+    "field": "superseded_by",
+    "old": null,
+    "new": "F017",
+    "reason": "Same question as F017, which was updated more recently."
+  },
+  {
+    "file": "faqs",
+    "record": "F003",
+    "field": "superseded_by",
+    "old": null,
+    "new": "F018",
+    "reason": "Same question as F018, which was updated more recently."
+  },
+  {
+    "file": "sessions",
+    "record": "S006",
+    "field": "status",
+    "old": "scheduled",
+    "new": "completed",
+    "reason": "Start time has passed and the internal note says the session happened but the sheet was not updated."
+  },
+  {
+    "file": "roadmaps",
+    "record": "ST002",
+    "field": "warnings",
+    "old": null,
+    "new": [
+      "Milestone ST002-G1-M2 'Build the first prototype' is marked done, but progress log L057 (2026-12-18, after this roadmap was updated) says it is still pending. Confirm with the coach."
+    ],
+    "reason": "The roadmap and a later progress log disagree, so the status cannot be stated as fact."
+  }
+]
