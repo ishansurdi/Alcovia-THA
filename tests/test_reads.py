@@ -32,6 +32,11 @@ def test_unknown_tool_and_bad_body(client, call):
     assert error_code(client.post("/tools/list_students", content="not json").json()) == "invalid_request"
 
 
+def test_null_args_mean_no_args(client):
+    body = {"caller_id": "P001", "role": "parent", "args": None}
+    assert client.post("/tools/list_students", json=body).json()["ok"]
+
+
 # ---- Picking the student -------------------------------------------------------------
 
 def test_student_id_defaults_when_there_is_one_choice(call):

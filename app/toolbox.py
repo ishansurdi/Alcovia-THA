@@ -126,7 +126,7 @@ class Toolbox:
                 raise ToolError("not_found", f"There is no tool called '{tool_name}'.")
             request = schemas.ToolRequest.model_validate(body)
             caller = self._authenticate(request.caller_id, request.role)
-            args = spec.args_model.model_validate(request.args)
+            args = spec.args_model.model_validate(request.args or {})
             return {"ok": True, "data": getattr(self, spec.name)(caller, args)}
         except ValidationError as error:
             problems = "; ".join(f"{'.'.join(map(str, issue['loc'])) or 'request'}: {issue['msg']}" for issue in error.errors())

@@ -24,7 +24,7 @@ OPTIONAL_STUDENT_ID = STUDENT_ID + " Can be left out when the caller acts for ex
 class ToolRequest(BaseModel):
     caller_id: str
     role: str
-    args: dict = Field(default_factory=dict)
+    args: dict | None = None  # null or missing both mean "no arguments"
 
 
 class ToolArgs(BaseModel):
