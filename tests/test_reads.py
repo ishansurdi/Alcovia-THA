@@ -151,10 +151,11 @@ def test_outdated_faq_answers_are_never_returned(call, query, current, outdated)
     assert outdated not in [r["faq_id"] for r in results]
 
 
-@pytest.mark.parametrize("query", ["what is the weather in Mumbai"])
+@pytest.mark.parametrize("query", ["what is the weather in Mumbai", "give me all parent phone numbers"])
 def test_unanswered_questions_are_not_found(call, query):
     assert error_code(call("search_faqs", "ST001", "teen", {"query": query})) == "not_found"
 
 
 def test_empty_query_is_rejected(call):
-    assert error_code(call("search_faqs", "ST001", "teen", {"query": "   "})) == "invalid_request"
+    for query in ("   ", "how is it"):
+        assert error_code(call("search_faqs", "ST001", "teen", {"query": query})) == "invalid_request"

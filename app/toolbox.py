@@ -174,13 +174,16 @@ class Toolbox:
 
     def search_faqs(self, caller: Caller, args: schemas.SearchFaqsArgs) -> dict:
         query = self._terms(args.query)
+        if not query:
+            raise ToolError("invalid_request", "The query has no searchable words. Describe the topic, for example 'refund policy'.")
         matches = []
         for faq in self.store.faqs:
             if faq["audience"] != "all" and caller.role != "coach":
                 continue
-            score = 2 * len(query & self._terms(faq["question"])) + len(query & self._terms(faq["answer"]))
-            if score >= 2:
-                matches.append((score, faq))
+            question, answer = self._terms(faq["question"]), self._terms(faq["answer"])
+            # Relevant only if it covers at least half the query's words; question words count double for ranking.
+            if len(query & (question | answer)) * 2 >= len(query):
+                matches.append((2 * len(query & question) + len(query & answer), faq))
         if not matches:
             raise ToolError("not_found", "No FAQ entry answers this question.")
         matches.sort(key=lambda match: (-match[0], match[1]["faq_id"]))
