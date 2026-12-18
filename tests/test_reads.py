@@ -148,6 +148,14 @@ def test_student_without_logs_gets_empty_list(call):
 
 # ---- FAQs ---------------------------------------------------------------------------------
 
+@pytest.mark.parametrize("query, expected", [
+    ("please tell me: what is a roadmap?", "F012"),
+    ("could you tell me about the winter break", "F016"),
+])
+def test_filler_words_do_not_hide_the_answer(call, query, expected):
+    assert call("search_faqs", "ST001", "teen", {"query": query})["data"]["results"][0]["faq_id"] == expected
+
+
 @pytest.mark.parametrize("query, current, outdated", [
     ("how do I reschedule a session", "F017", "F002"),
     ("what is the refund policy", "F018", "F003"),

@@ -18,8 +18,10 @@ ERROR_CODES = {
 }
 
 STOPWORDS = {
-    "a", "an", "and", "are", "can", "do", "does", "for", "how", "i", "in", "is", "it", "my", "of", "on",
-    "or", "the", "there", "to", "what", "when", "where", "who", "why", "with", "you", "your",
+    "a", "about", "all", "an", "and", "any", "are", "at", "be", "by", "can", "could", "did", "do", "does",
+    "for", "from", "get", "give", "have", "how", "i", "if", "in", "is", "it", "know", "like", "me", "my",
+    "need", "of", "on", "or", "our", "please", "should", "so", "tell", "that", "the", "there", "this", "to",
+    "us", "want", "we", "what", "when", "where", "who", "why", "will", "with", "would", "you", "your",
 }
 
 
@@ -181,8 +183,9 @@ class Toolbox:
             if faq["audience"] != "all" and caller.role != "coach":
                 continue
             question, answer = self._terms(faq["question"]), self._terms(faq["answer"])
-            # Relevant only if it covers at least half the query's words; question words count double for ranking.
-            if len(query & (question | answer)) * 2 >= len(query):
+            # Relevant only if it shares two words with the query or covers half of it; question words rank double.
+            shared = len(query & (question | answer))
+            if shared >= 2 or shared * 2 >= len(query):
                 matches.append((2 * len(query & question) + len(query & answer), faq))
         if not matches:
             raise ToolError("not_found", "No FAQ entry answers this question.")
