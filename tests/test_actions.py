@@ -58,7 +58,7 @@ def test_reschedule_refusals(call, paths, session_id, new_datetime, caller_id, r
     assert not paths[1].exists()
 
 
-@pytest.mark.parametrize("new_datetime", ["2026-12-28", "next Tuesday at 5", "2026-13-01T10:00:00"])
+@pytest.mark.parametrize("new_datetime", ["2026-12-28", "next Tuesday at 5", "2026-13-01T10:00:00", 1798000000])
 def test_reschedule_needs_an_exact_valid_time(call, new_datetime):
     assert error_code(reschedule(call, "S001", new_datetime)) == "invalid_request"
 

@@ -135,6 +135,8 @@ def test_lowercase_student_id_log_is_included(call):
     {"from": "2026-12-20", "to": "2026-12-01"},  # reversed range
     {"from": "17/12/2026"},                      # input must be ISO
     {"to": "yesterday"},
+    {"from": 0},                                 # a number would be read as 1970-01-01
+    {"to": 20261201},
 ])
 def test_bad_date_ranges_are_rejected(call, args):
     assert error_code(call("get_progress", "ST001", "teen", args)) == "invalid_request"

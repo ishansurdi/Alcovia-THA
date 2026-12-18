@@ -11,10 +11,21 @@ def short_text(max_length: int):
     return Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length)]
 
 
-def _require_time(value):
-    if isinstance(value, str) and "T" not in value:
-        raise ValueError("must include a date and a time, for example 2026-12-28T17:30:00+05:30")
+def _date_text(value):
+    # Pydantic would read a number as a Unix timestamp (0 -> 1970-01-01); only text dates are accepted.
+    if not isinstance(value, str):
+        raise ValueError("must be a date as text, for example 2026-12-01")
     return value
+
+
+def _datetime_text(value):
+    if not isinstance(value, str) or "T" not in value:
+        raise ValueError("must be a date and time as text, for example 2026-12-28T17:30:00+05:30")
+    return value
+
+
+DateText = Annotated[date, BeforeValidator(_date_text)]
+DatetimeText = Annotated[datetime, BeforeValidator(_datetime_text)]
 
 
 STUDENT_ID = "Student ID such as ST001, as returned by list_students."
@@ -51,8 +62,8 @@ class ListSessionsArgs(ToolArgs):
 
 class GetProgressArgs(ToolArgs):
     student_id: Id | None = Field(None, description=OPTIONAL_STUDENT_ID)
-    from_: date | None = Field(None, alias="from", description="First date to include, YYYY-MM-DD. Leave out for no lower limit.")
-    to: date | None = Field(None, description="Last date to include, YYYY-MM-DD. Leave out for no upper limit.")
+    from_: DateText | None = Field(None, alias="from", description="First date to include, YYYY-MM-DD. Leave out for no lower limit.")
+    to: DateText | None = Field(None, description="Last date to include, YYYY-MM-DD. Leave out for no upper limit.")
 
 
 class SearchFaqsArgs(ToolArgs):
@@ -61,7 +72,7 @@ class SearchFaqsArgs(ToolArgs):
 
 class RescheduleSessionArgs(ToolArgs):
     session_id: Id = Field(description="Session ID such as S001, as returned by list_sessions.")
-    new_datetime: Annotated[datetime, BeforeValidator(_require_time)] = Field(
+    new_datetime: DatetimeText = Field(
         description="New start, ISO 8601 with offset, for example 2026-12-28T17:30:00+05:30. A time without an offset is read as IST."
     )
 
