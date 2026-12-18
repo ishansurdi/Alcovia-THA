@@ -1,11 +1,10 @@
 """The eight tools. Every call goes through Toolbox.call, which checks who is calling before any tool runs."""
-import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
 from pydantic import ValidationError
 
-from app import schemas
+from app import faq_search, schemas
 from app.dates import parse_datetime, to_ist
 from app.policy import MAX_DAYS_AHEAD, MAX_RESCHEDULES_PER_MONTH, RESCHEDULE_NOTICE, in_session_hours, in_winter_break
 from app.store import DataStore
@@ -15,13 +14,6 @@ ERROR_CODES = {
     "not_found": "The ID or the information asked for does not exist. Tell the user rather than guessing.",
     "invalid_request": "The arguments are wrong, or the action breaks a programme rule. The message says which; fix it or explain it to the user.",
     "needs_clarification": "More than one answer is possible. Ask the user which one they mean, then call again.",
-}
-
-STOPWORDS = {
-    "a", "about", "all", "an", "and", "any", "are", "at", "be", "by", "can", "could", "did", "do", "does",
-    "for", "from", "get", "give", "have", "how", "i", "if", "in", "is", "it", "know", "like", "me", "my",
-    "need", "of", "on", "or", "our", "please", "should", "so", "tell", "that", "the", "there", "this", "to",
-    "us", "want", "we", "what", "when", "where", "who", "why", "will", "with", "would", "you", "your",
 }
 
 
@@ -175,23 +167,14 @@ class Toolbox:
         return {"entries": entries}
 
     def search_faqs(self, caller: Caller, args: schemas.SearchFaqsArgs) -> dict:
-        query = self._terms(args.query)
-        if not query:
+        query_words = faq_search.words_of(args.query)
+        if not query_words:
             raise ToolError("invalid_request", "The query has no searchable words. Describe the topic, for example 'refund policy'.")
-        matches = []
-        for faq in self.store.faqs:
-            if faq["audience"] != "all" and caller.role != "coach":
-                continue
-            question, answer = self._terms(faq["question"]), self._terms(faq["answer"])
-            # Relevant only if it shares two words with the query or covers half of it; question words rank double.
-            shared = len(query & (question | answer))
-            if shared >= 2 or shared * 2 >= len(query):
-                matches.append((2 * len(query & question) + len(query & answer), faq))
+        visible = [faq for faq in self.store.faqs if faq["audience"] == "all" or caller.role == "coach"]
+        matches = faq_search.search(visible, query_words)
         if not matches:
             raise ToolError("not_found", "No FAQ entry answers this question.")
-        matches.sort(key=lambda match: (-match[0], match[1]["faq_id"]))
-        results = [{key: faq[key] for key in ("faq_id", "question", "answer", "updated_at")} for _, faq in matches[:3]]
-        return {"results": results}
+        return {"results": [{key: faq[key] for key in ("faq_id", "question", "answer", "updated_at")} for faq in matches]}
 
     def reschedule_session(self, caller: Caller, args: schemas.RescheduleSessionArgs) -> dict:
         session = self.store.sessions.get(args.session_id)
@@ -319,12 +302,6 @@ class Toolbox:
     @staticmethod
     def _start(session: dict) -> datetime:
         return parse_datetime(session["start"])
-
-    @staticmethod
-    def _terms(text: str) -> set[str]:
-        """Lower-case content words, with a plural 's' removed so 'sessions' matches 'session'."""
-        words = re.findall(r"[a-z0-9]+", text.lower())
-        return {word[:-1] if word.endswith("s") and len(word) > 3 else word for word in words if word not in STOPWORDS}
 
     @staticmethod
     def _error(code: str, message: str) -> dict:
